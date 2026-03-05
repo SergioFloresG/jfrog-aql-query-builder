@@ -1,13 +1,17 @@
 package com.mrgenis.jfrogaql;
 
+import com.mrgenis.jfrogaql.criterion.Criterion;
 import com.mrgenis.jfrogaql.enums.Domain;
+import com.mrgenis.jfrogaql.enums.SortDirection;
+import java.util.Arrays;
 
 public class AqlBuilder {
 
-    private String domain;
+    private final AqlQuery query;
 
     private AqlBuilder(String domain) {
-        this.domain = domain;
+        this.query = new AqlQuery();
+        this.query.setDomain(domain);
     }
 
     public static AqlBuilder find(Domain domain) {
@@ -18,8 +22,38 @@ public class AqlBuilder {
         return new AqlBuilder(domain);
     }
 
-    // Rest of Fluent API will be implemented in Phase 3
+    public AqlBuilder where(Criterion criteria) {
+        this.query.setCriteria(criteria);
+        return this;
+    }
+
+    public AqlBuilder include(String... fields) {
+        this.query.getIncludeFields().addAll(Arrays.asList(fields));
+        return this;
+    }
+
+    public AqlBuilder sort(SortDirection direction, String... fields) {
+        this.query.setSortDirection(direction);
+        this.query.getSortFields().addAll(Arrays.asList(fields));
+        return this;
+    }
+
+    public AqlBuilder offset(int offset) {
+        this.query.setOffset(offset);
+        return this;
+    }
+
+    public AqlBuilder limit(int limit) {
+        this.query.setLimit(limit);
+        return this;
+    }
+
+    public AqlBuilder distinct(boolean distinct) {
+        this.query.setDistinct(distinct);
+        return this;
+    }
+
     public String build() {
-        return domain + ".find({})"; // Simple placeholder for now
+        return new AqlGenerator().generate(query);
     }
 }
